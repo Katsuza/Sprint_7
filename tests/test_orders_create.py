@@ -1,35 +1,16 @@
 import pytest
 import allure
 from api.order_client import OrderClient
+from data.order_payloads import ORDER_CREATE_PAYLOADS
 
 
 @allure.feature("Тестирование ручки Создание заказа")
 class TestOrderCreate:
 
-    @pytest.mark.parametrize("colors", [
-        ["BLACK"],               
-        ["GREY"],                
-        ["BLACK", "GREY"],       
-        None
-    ])
+    @pytest.mark.parametrize("payload", ORDER_CREATE_PAYLOADS)
     @allure.title("Проверка успешного создания заказа с разными опциями цвета")
-    def test_create_order_with_various_colors(self, colors):
+    def test_create_order_with_various_colors(self, payload):
         client = OrderClient()
-
-        payload = {
-            "firstName": "Naruto",
-            "lastName": "Uchiha",
-            "address": "Konoha, 142 apt.",
-            "metroStation": 4,
-            "phone": "+7 800 355 35 35",
-            "rentTime": 5,
-            "deliveryDate": "2025-06-06",
-            "comment": "Believe it!"
-        }
-
-        if colors is not None:
-            payload["color"] = colors
-
         response = client.create_order(payload)
 
         assert response.status_code == 201
