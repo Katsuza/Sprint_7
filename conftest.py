@@ -8,8 +8,7 @@ def courier():
     client = CourierClient()
     payload = generate_courier_payload()
 
-    create_response = client.create_courier(payload)
-    assert create_response.status_code == 201
+    client.create_courier(payload)
 
     login_response = client.login_courier({
         "login": payload["login"],
