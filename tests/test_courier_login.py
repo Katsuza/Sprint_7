@@ -15,11 +15,13 @@ class TestCourierLogin:
             "password": courier["password"]
         }
 
-        response = client.login_courier(payload)
+        with allure.step("Отправить запрос на логин курьера"):
+            response = client.login_courier(payload)
 
-        assert response.status_code == 200
-        assert "id" in response.json()
-        assert isinstance(response.json()["id"], int)
+        with allure.step("Проверить успешный ответ"):
+            assert response.status_code == 200
+            assert "id" in response.json()
+            assert isinstance(response.json()["id"], int)
 
     @pytest.mark.parametrize("field", ["login", "password"])
     @allure.title("Получение ошибки при попытке входа без обязательного поля в теле запроса")
@@ -33,10 +35,12 @@ class TestCourierLogin:
 
         payload.pop(field)
 
-        response = client.login_courier(payload)
+        with allure.step(f"Отправить запрос без поля {field}"):
+            response = client.login_courier(payload)
 
-        assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для входа"
+        with allure.step("Проверить, что получена ошибка 400"):
+            assert response.status_code == 400
+            assert response.json()["message"] == "Недостаточно данных для входа"
 
     @pytest.mark.parametrize("field", ["login", "password"])
     @allure.title("Получение ошибки при попытке входа c пустым полем в теле запроса")
@@ -50,10 +54,12 @@ class TestCourierLogin:
 
         payload[field] = ""
 
-        response = client.login_courier(payload)
+        with allure.step(f"Отправить запрос с пустым полем {field}"):
+            response = client.login_courier(payload)
 
-        assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для входа"
+        with allure.step("Проверить, что получена ошибка 400"):
+            assert response.status_code == 400
+            assert response.json()["message"] == "Недостаточно данных для входа"
 
     @allure.title("Получение ошибки при отправке запроса с неправильным паролем")
     def test_login_with_wrong_password_returns_error(self, courier):
@@ -63,10 +69,13 @@ class TestCourierLogin:
             "password": "wrong_password_1231"
         }
 
-        response = client.login_courier(payload)
 
-        assert response.status_code == 404
-        assert response.json()["message"] == "Учетная запись не найдена"
+        with allure.step("Отправить запрос с неправильным паролем"):
+            response = client.login_courier(payload)
+
+        with allure.step("Проверить, что получена ошибка"):
+            assert response.status_code == 404
+            assert response.json()["message"] == "Учетная запись не найдена"
 
     @allure.title("Получение ошибки при отправке запроса с неправильным логином")
     def test_login_with_wrong_login_returns_error(self, courier):
@@ -76,10 +85,12 @@ class TestCourierLogin:
             "password": courier["password"]
         }
 
-        response = client.login_courier(payload)
+        with allure.step("Отправить запрос с неправильным логином"):
+            response = client.login_courier(payload)
 
-        assert response.status_code == 404
-        assert response.json()["message"] == "Учетная запись не найдена"
+        with allure.step("Проверить, что получена ошибка"):
+            assert response.status_code == 404
+            assert response.json()["message"] == "Учетная запись не найдена"
 
     @allure.title("Получение ошибки при вводе данных несуществующего пользователя")
     def test_login_non_existing_user_returns_error(self):
@@ -89,7 +100,9 @@ class TestCourierLogin:
             "password": "not_existing_pass_123"
         }
 
-        response = client.login_courier(payload)
+        with allure.step("Отправить запрос с данными несуществующего пользователя"):
+            response = client.login_courier(payload)
 
-        assert response.status_code == 404
-        assert response.json()["message"] == "Учетная запись не найдена"
+        with allure.step("Проверить, что получена ошибка"):
+            assert response.status_code == 404
+            assert response.json()["message"] == "Учетная запись не найдена"

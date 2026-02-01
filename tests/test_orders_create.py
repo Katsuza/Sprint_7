@@ -11,8 +11,11 @@ class TestOrderCreate:
     @allure.title("Проверка успешного создания заказа с разными опциями цвета")
     def test_create_order_with_various_colors(self, payload):
         client = OrderClient()
-        response = client.create_order(payload)
 
-        assert response.status_code == 201
-        assert "track" in response.json()
-        assert isinstance(response.json()["track"], int)
+        with allure.step("Отправить запрос на создание заказа"):
+            response = client.create_order(payload)
+
+        with allure.step("Проверить успешный ответ и наличие трека внутри"):
+            assert response.status_code == 201
+            assert "track" in response.json()
+            assert isinstance(response.json()["track"], int)

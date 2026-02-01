@@ -12,23 +12,28 @@ class TestCourierCreate:
         client = CourierClient()
         payload = generate_courier_payload()
 
-        response = client.create_courier(payload)
+        with allure.step("Отправить запрос на создание курьера"):
+            response = client.create_courier(payload)
 
-        assert response.status_code == 201
-        assert response.json() == {"ok": True}
+        with allure.step("Проверить успешный ответ"):
+            assert response.status_code == 201
+            assert response.json() == {"ok": True}
 
     @allure.title("Получение ошибки при попытке создать курьера с использованием занятого логина")
     def test_create_duplicate_courier_returns_error(self):
         client = CourierClient()
-
         payload = generate_courier_payload()
-        create_response = client.create_courier(payload)
-        assert create_response.status_code == 201
 
-        duplicate_response = client.create_courier(payload)
+        with allure.step("Создать курьера"):
+            create_response = client.create_courier(payload)
+            assert create_response.status_code == 201
 
-        assert duplicate_response.status_code == 409
-        assert duplicate_response.json()["message"] == "Этот логин уже используется"
+        with allure.step("Попытаться создать курьера с тем же логином"):
+            duplicate_response = client.create_courier(payload)
+
+        with allure.step("Проверить, что получена ошибка"):
+            assert duplicate_response.status_code == 409
+            assert duplicate_response.json()["message"] == "Этот логин уже используется"
 
     @pytest.mark.parametrize("field", ["login", "password", "firstName"])
     @allure.title("Получение ошибки при отправке запроса с пустым обязательным полем")
@@ -38,10 +43,12 @@ class TestCourierCreate:
 
         payload[field] = ""
 
-        response = client.create_courier(payload)
+        with allure.step(f"Отправить запрос с пустым полем {field}"):
+            response = client.create_courier(payload)
 
-        assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
+        with allure.step("Проверить, что получена ошибка 400"):
+            assert response.status_code == 400
+            assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
 
     @pytest.mark.parametrize("field", ["login", "password", "firstName"])
     @allure.title("Получение ошибки при отправке запроса без обязательного поля")
@@ -51,7 +58,9 @@ class TestCourierCreate:
 
         payload.pop(field)
 
-        response = client.create_courier(payload)
+        with allure.step(f"Отправить запрос без поля {field}"):
+            response = client.create_courier(payload)
 
-        assert response.status_code == 400
-        assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
+        with allure.step("Проверить, что получена ошибка 400"):
+            assert response.status_code == 400
+            assert response.json()["message"] == "Недостаточно данных для создания учетной записи"
